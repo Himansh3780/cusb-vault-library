@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CUSB Vault — Your Academic Resource Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet" />
+
+<style>
+/* ============================================================
+   CSS CUSTOM PROPERTIES — Design Tokens
+   ============================================================ */
+:root {
+  --ink:       #0D0D0D;
+  --ink-soft:  #4A4A4A;
+  --ink-muted: #9B9B9B;
+  --canvas:    #F9F7F4;
+  --surface:   #FFFFFF;
+  --border:    #E8E4DF;
+  --accent:    #FF385C;   /* Airbnb coral */
+  --accent-2:  #00A699;   /* Airbnb teal */
+  --accent-warm: #FC642D; /* warm orange */
+  --gold:      #FFB400;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md: 0 4px 16px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.04);
+  --shadow-lg: 0 20px 60px rgba(0,0,0,.12), 0 8px 24px rgba(0,0,0,.06);
+  --shadow-float: 0 32px 80px rgba(0,0,0,.18);
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-full: 9999px;
+  --ease-spring: cubic-bezier(.34,1.56,.64,1);
+  --ease-smooth: cubic-bezier(.4,0,.2,1);
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-sans:  'DM Sans', system-ui, sans-serif;
+}
+
+/* ============================================================
+   RESET + BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--canvas);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+img { display: block; max-width: 100%; }
+button { cursor: pointer; border: none; background: none; font-family: inherit; }
+a { text-decoration: none; color: inherit; }
+input, select, textarea { font-family: inherit; }
+
+/* ============================================================
+   TYPOGRAPHY
+   ============================================================ */
+.serif { font-family: var(--font-serif); }
+.italic { font-style: italic; }
+
+/* ============================================================
+   ANIMATED BACKGROUND — subtle grain + gradient mesh
+   ============================================================ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 10%, rgba(255,56,92,.05) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 60% at 80% 80%, rgba(0,166,153,.04) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 60% 20%, rgba(255,180,0,.04) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ============================================================
+   NAVBAR
+   ============================================================ */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(249,247,244,.85);
+  backdrop-filter: blur(20px) saturate(1.8);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  border-bottom: 1px solid var(--border);
+  padding: 0 clamp(1.5rem, 5vw, 4rem);
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  flex-shrink: 0;
+}
+
+.nav-logo-icon {
+  width: 36px;
+  height: 36px;
+  background: var(--accent);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 1.1rem;
+  box-shadow: 0 4px 12px rgba(255,56,92,.35);
+  transition: transform .2s var(--ease-spring);
+}
+.nav-logo:hover .nav-logo-icon { transform: scale(1.08) rotate(-3deg); }
+
+.nav-logo-text {
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+.nav-logo-text span { color: var(--accent); font-family: var(--font-serif); font-style: italic; }
+
+.nav-search {
+  flex: 1;
+  max-width: 480px;
+  position: relative;
+}
+
+.nav-search input {
+  width: 100%;
+  height: 44px;
+  padding: 0 1rem 0 2.75rem;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  font-size: .9rem;
+  color: var(--ink);
+  transition: border-color .2s, box-shadow .2s;
+  outline: none;
+}
+.nav-search input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(255,56,92,.1);
+}
+.nav-search input::placeholder { color: var(--ink-muted); }
+
+.nav-search-icon {
+  position: absolute;
+  left: .875rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  flex-shrink: 0;
+}
+
+.btn-ghost {
+  height: 40px;
+  padding: 0 1.25rem;
+  border-radius: var(--radius-full);
+  font-size: .875rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  transition: background .15s, color .15s;
+}
+.btn-ghost:hover { background: rgba(0,0,0,.05); color: var(--ink); }
+
+.btn-primary {
+  height: 40px;
+  padding: 0 1.25rem;
+  background: var(--accent);
+  color: white;
+  border-radius: var(--radius-full);
+  font-size: .875rem;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  box-shadow: 0 4px 14px rgba(255,56,92,.35);
+  transition: transform .2s var(--ease-spring), box-shadow .2s;
+}
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(255,56,92,.45);
+}
+.btn-primary:active { transform: translateY(0); }
+
+.avatar-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-warm) 100%);
+  color: white;
+  font-size: .875rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+  transition: transform .2s var(--ease-spring);
+  display: none; /* shown when logged in */
+}
+.avatar-btn:hover { transform: scale(1.08); }
+.logged-in .avatar-btn { display: flex; }
+.logged-in .btn-ghost-login,
+.logged-in .btn-primary-register { display: none; }
+
+/* ============================================================
+   HERO SECTION
+   ============================================================ */
+.hero {
+  position: relative;
+  z-index: 1;
+  padding: clamp(4rem, 10vw, 8rem) clamp(1.5rem, 5vw, 4rem) clamp(3rem, 7vw, 5rem);
+  text-align: center;
+  overflow: hidden;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .375rem 1rem;
+  background: rgba(255,56,92,.08);
+  border: 1px solid rgba(255,56,92,.2);
+  border-radius: var(--radius-full);
+  font-size: .8125rem;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  margin-bottom: 1.75rem;
+  animation: fadeSlideUp .6s var(--ease-smooth) both;
+}
+
+.hero-eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 2s ease infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .5; transform: scale(.75); }
+}
+
+.hero-headline {
+  font-family: var(--font-serif);
+  font-size: clamp(2.75rem, 7vw, 5.5rem);
+  line-height: 1.05;
+  letter-spacing: -.02em;
+  color: var(--ink);
+  margin-bottom: 1.5rem;
+  animation: fadeSlideUp .6s .1s var(--ease-smooth) both;
+}
+
+.hero-headline .accent-word {
+  color: var(--accent);
+  font-style: italic;
+}
+
+.hero-sub {
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  color: var(--ink-soft);
+  line-height: 1.6;
+  max-width: 540px;
+  margin: 0 auto 2.5rem;
+  font-weight: 300;
+  animation: fadeSlideUp .6s .2s var(--ease-smooth) both;
+}
+
+.hero-cta-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  animation: fadeSlideUp .6s .3s var(--ease-smooth) both;
+}
+
+.btn-hero-primary {
+  height: 52px;
+  padding: 0 2rem;
+  background: var(--ink);
+  color: white;
+  border-radius: var(--radius-full);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  box-shadow: 0 8px 30px rgba(13,13,13,.25);
+  transition: transform .2s var(--ease-spring), box-shadow .2s;
+  display: inline-flex;
+  align-items: center;
+  gap: .625rem;
+}
+.btn-hero-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 40px rgba(13,13,13,.3);
+}
+
+.btn-hero-secondary {
+  height: 52px;
+  padding: 0 2rem;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-soft);
+  border-radius: var(--radius-full);
+  font-size: 1rem;
+  font-weight: 500;
+  transition: border-color .2s, color .2s, transform .2s var(--ease-spring);
+  display: inline-flex;
+  align-items: center;
+  gap: .625rem;
+}
+.btn-hero-secondary:hover {
+  border-color: var(--ink-soft);
+  color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.hero-stats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3rem;
+  margin-top: 4rem;
+  padding-top: 3rem;
+  border-top: 1px solid var(--border);
+  animation: fadeSlideUp .6s .4s var(--ease-smooth) both;
+  flex-wrap: wrap;
+  gap: 2rem 3rem;
+}
+
+.hero-stat-num {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1;
+  margin-bottom: .25rem;
+}
+.hero-stat-label {
+  font-size: .8125rem;
+  color: var(--ink-muted);
+  font-weight: 400;
+  letter-spacing: .01em;
+}
+
+/* ============================================================
+   FILTER BAR
+   ============================================================ */
+.filter-section {
+  position: relative;
+  z-index: 1;
+  padding: 0 clamp(1.5rem, 5vw, 4rem);
+  margin-bottom: 2.5rem;
+}
+
+.filter-bar {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 1.25rem 1.75rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  box-shadow: var(--shadow-md);
+  flex-wrap: wrap;
+}
+
+.filter-divider {
+  width: 1px;
+  height: 36px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  flex: 1;
+  min-width: 120px;
+}
+
+.filter-label {
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.filter-select {
+  border: none;
+  background: none;
+  font-size: .9375rem;
+  color: var(--ink-soft);
+  font-weight: 400;
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 1rem;
+}
+.filter-select:focus { color: var(--ink); }
+
+.filter-apply {
+  height: 48px;
+  padding: 0 1.75rem;
+  background: var(--accent);
+  color: white;
+  border-radius: var(--radius-lg);
+  font-size: .9375rem;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  box-shadow: 0 4px 16px rgba(255,56,92,.3);
+  transition: transform .2s var(--ease-spring), box-shadow .2s;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.filter-apply:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(255,56,92,.4);
+}
+
+/* ============================================================
+   CATEGORY CHIPS
+   ============================================================ */
+.chips-row {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  padding: 0 clamp(1.5rem, 5vw, 4rem);
+  margin-bottom: 2rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.chips-row::-webkit-scrollbar { display: none; }
+
+.chip {
+  height: 38px;
+  padding: 0 1.125rem;
+  border-radius: var(--radius-full);
+  font-size: .8375rem;
+  font-weight: 500;
+  white-space: nowrap;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-soft);
+  transition: all .2s var(--ease-smooth);
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  flex-shrink: 0;
+}
+.chip:hover {
+  border-color: var(--ink-soft);
+  color: var(--ink);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+.chip.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: white;
+  box-shadow: 0 4px 12px rgba(13,13,13,.2);
+}
+
+/* ============================================================
+   SECTION HEADER
+   ============================================================ */
+.section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 clamp(1.5rem, 5vw, 4rem);
+  margin-bottom: 1.5rem;
+  gap: 1rem;
+}
+
+.section-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -.01em;
+}
+.section-title em { font-style: italic; color: var(--ink-soft); font-size: .85em; }
+
+.section-count {
+  font-size: .875rem;
+  color: var(--ink-muted);
+  font-weight: 400;
+  padding: .25rem .75rem;
+  background: rgba(0,0,0,.04);
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+
+/* ============================================================
+   RESOURCE GRID
+   ============================================================ */
+.resources-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+  padding: 0 clamp(1.5rem, 5vw, 4rem) 4rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* ============================================================
+   RESOURCE CARD
+   ============================================================ */
+.resource-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform .3s var(--ease-spring), box-shadow .3s var(--ease-smooth), border-color .2s;
+  animation: fadeSlideUp .5s var(--ease-smooth) both;
+  display: flex;
+  flex-direction: column;
+}
+.resource-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  border-color: transparent;
+}
+
+.card-thumb {
+  height: 180px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Each card type gets a distinct gradient */
+.card-thumb[data-type="notes"] {
+  background: linear-gradient(135deg, #FFF5E0 0%, #FFEDD5 50%, #FDE8D8 100%);
+}
+.card-thumb[data-type="past_paper"] {
+  background: linear-gradient(135deg, #E8F4FD 0%, #D6EAF8 50%, #C8E6F5 100%);
+}
+.card-thumb[data-type="textbook"] {
+  background: linear-gradient(135deg, #E8FAF5 0%, #D5F4EC 50%, #C8EDE5 100%);
+}
+.card-thumb[data-type="other"] {
+  background: linear-gradient(135deg, #F3E8FF 0%, #EBD8FB 50%, #E1CAF7 100%);
+}
+
+.card-thumb-icon {
+  font-size: 3rem;
+  opacity: .6;
+  transition: transform .3s var(--ease-spring), opacity .2s;
+}
+.resource-card:hover .card-thumb-icon { transform: scale(1.1); opacity: .8; }
+
+.card-badge {
+  position: absolute;
+  top: .875rem;
+  left: .875rem;
+  padding: .3rem .75rem;
+  border-radius: var(--radius-full);
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
+}
+.card-badge.notes      { background: rgba(255,179,0,.2); color: #92600A; }
+.card-badge.past_paper { background: rgba(0,120,212,.12); color: #0066AA; }
+.card-badge.textbook   { background: rgba(0,166,153,.15); color: #006B5E; }
+.card-badge.other      { background: rgba(148,0,211,.12); color: #7B00B0; }
+
+.card-fav-btn {
+  position: absolute;
+  top: .875rem;
+  right: .875rem;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.9);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-muted);
+  font-size: .9rem;
+  box-shadow: var(--shadow-sm);
+  transition: transform .2s var(--ease-spring), color .15s, background .15s;
+}
+.card-fav-btn:hover { transform: scale(1.15); color: var(--accent); background: white; }
+.card-fav-btn.active { color: var(--accent); }
+
+.card-body {
+  padding: 1.25rem 1.25rem 1rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+}
+
+.card-dept-sem {
+  font-size: .75rem;
+  color: var(--ink-muted);
+  font-weight: 500;
+  letter-spacing: .02em;
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+}
+.card-dept-sem-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--ink-muted);
+}
+
+.card-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -.01em;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card-footer {
+  padding: .875rem 1.25rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-uploader {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.card-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-warm) 100%);
+  color: white;
+  font-size: .625rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.card-uploader-name {
+  font-size: .75rem;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.card-actions {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.card-action-btn {
+  height: 30px;
+  padding: 0 .75rem;
+  border-radius: var(--radius-full);
+  font-size: .75rem;
+  font-weight: 600;
+  transition: all .15s;
+}
+.card-action-open {
+  background: var(--ink);
+  color: white;
+}
+.card-action-open:hover { background: #333; }
+.card-action-delete {
+  border: 1px solid rgba(255,56,92,.25);
+  color: var(--accent);
+}
+.card-action-delete:hover { background: rgba(255,56,92,.08); }
+
+/* ============================================================
+   EMPTY STATE
+   ============================================================ */
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 5rem 2rem;
+}
+.empty-icon { font-size: 4rem; margin-bottom: 1rem; opacity: .5; }
+.empty-title {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  color: var(--ink);
+  margin-bottom: .5rem;
+}
+.empty-sub { font-size: .9375rem; color: var(--ink-muted); }
+
+/* ============================================================
+   UPLOAD FAB (Floating Action Button)
+   ============================================================ */
+.fab {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  z-index: 90;
+  height: 58px;
+  padding: 0 1.75rem;
+  background: var(--accent);
+  color: white;
+  border-radius: var(--radius-full);
+  font-size: .9375rem;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  box-shadow: 0 8px 30px rgba(255,56,92,.5);
+  transition: transform .3s var(--ease-spring), box-shadow .2s;
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  display: none; /* shown when logged in */
+}
+.fab:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 16px 40px rgba(255,56,92,.55);
+}
+.fab:active { transform: scale(.97); }
+.logged-in .fab { display: flex; }
+
+/* ============================================================
+   MODAL OVERLAY
+   ============================================================ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(13,13,13,.6);
+  backdrop-filter: blur(8px);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s;
+}
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal {
+  background: var(--surface);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-float);
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  transform: translateY(24px) scale(.97);
+  transition: transform .4s var(--ease-spring);
+}
+.modal-overlay.open .modal { transform: translateY(0) scale(1); }
+
+.modal-header {
+  padding: 2rem 2rem 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.modal-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(0,0,0,.06);
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  transition: background .15s, color .15s;
+}
+.modal-close:hover { background: rgba(0,0,0,.1); color: var(--ink); }
+
+.modal-title {
+  font-family: var(--font-serif);
+  font-size: 1.625rem;
+  letter-spacing: -.01em;
+  line-height: 1.2;
+}
+.modal-sub {
+  font-size: .9rem;
+  color: var(--ink-muted);
+  margin-top: .375rem;
+  font-weight: 400;
+}
+
+.modal-body {
+  padding: 1.75rem 2rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* ============================================================
+   FORM INPUTS
+   ============================================================ */
+.form-group { display: flex; flex-direction: column; gap: .5rem; }
+
+.form-label {
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: .02em;
+}
+
+.form-input {
+  height: 50px;
+  padding: 0 1rem;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: .9375rem;
+  color: var(--ink);
+  background: var(--canvas);
+  outline: none;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.form-input:focus {
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 0 0 4px rgba(255,56,92,.1);
+}
+.form-input::placeholder { color: var(--ink-muted); }
+.form-input.error { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(255,56,92,.1); }
+
+.form-select {
+  height: 50px;
+  padding: 0 1rem;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: .9375rem;
+  color: var(--ink);
+  background: var(--canvas);
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: border-color .2s, box-shadow .2s;
+  cursor: pointer;
+}
+.form-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(255,56,92,.1);
+}
+
+/* File Drop Zone */
+.file-drop {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-md);
+  padding: 2rem;
+  text-align: center;
+  transition: border-color .2s, background .2s;
+  cursor: pointer;
+  position: relative;
+}
+.file-drop:hover, .file-drop.dragover {
+  border-color: var(--accent);
+  background: rgba(255,56,92,.03);
+}
+.file-drop input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.file-drop-icon { font-size: 2rem; margin-bottom: .75rem; }
+.file-drop-text {
+  font-size: .9rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+.file-drop-text strong { color: var(--accent); }
+.file-name {
+  margin-top: .75rem;
+  font-size: .8rem;
+  color: var(--accent-2);
+  font-weight: 600;
+  display: none;
+}
+
+.btn-form {
+  height: 52px;
+  background: var(--accent);
+  color: white;
+  border-radius: var(--radius-md);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  box-shadow: 0 4px 16px rgba(255,56,92,.35);
+  transition: transform .2s var(--ease-spring), box-shadow .2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+}
+.btn-form:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(255,56,92,.45);
+}
+.btn-form:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Auth tabs */
+.auth-tabs {
+  display: flex;
+  background: var(--canvas);
+  border-radius: var(--radius-md);
+  padding: .25rem;
+  margin-bottom: .25rem;
+}
+.auth-tab {
+  flex: 1;
+  height: 38px;
+  border-radius: calc(var(--radius-md) - .25rem);
+  font-size: .875rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  transition: background .2s, color .2s, box-shadow .2s;
+}
+.auth-tab.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Divider */
+.form-divider {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  color: var(--ink-muted);
+  font-size: .8rem;
+}
+.form-divider::before, .form-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* Error / Success toast */
+.toast {
+  position: fixed;
+  bottom: 6rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--ink);
+  color: white;
+  padding: .875rem 1.5rem;
+  border-radius: var(--radius-full);
+  font-size: .875rem;
+  font-weight: 500;
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  transition: opacity .3s, transform .3s var(--ease-spring);
+  pointer-events: none;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  white-space: nowrap;
+  max-width: 90vw;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.toast.success { background: var(--accent-2); }
+.toast.error   { background: #E53E3E; }
+
+/* Loading spinner */
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2.5px solid rgba(255,255,255,.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Skeleton loader */
+.skeleton {
+  background: linear-gradient(90deg, #E8E4DF 25%, #F2EEE9 50%, #E8E4DF 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-md);
+}
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.card-skeleton {
+  height: 280px;
+  border-radius: var(--radius-lg);
+}
+
+/* ============================================================
+   ANIMATION KEYFRAMES
+   ============================================================ */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Stagger cards */
+.resource-card:nth-child(1) { animation-delay: .05s; }
+.resource-card:nth-child(2) { animation-delay: .10s; }
+.resource-card:nth-child(3) { animation-delay: .15s; }
+.resource-card:nth-child(4) { animation-delay: .20s; }
+.resource-card:nth-child(5) { animation-delay: .25s; }
+.resource-card:nth-child(6) { animation-delay: .30s; }
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.footer {
+  border-top: 1px solid var(--border);
+  padding: 2.5rem clamp(1.5rem, 5vw, 4rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.footer-copy {
+  font-size: .8125rem;
+  color: var(--ink-muted);
+}
+.footer-copy strong { color: var(--accent); font-style: italic; font-family: var(--font-serif); }
+.footer-links {
+  display: flex;
+  gap: 1.5rem;
+}
+.footer-links a {
+  font-size: .8125rem;
+  color: var(--ink-muted);
+  transition: color .15s;
+}
+.footer-links a:hover { color: var(--ink); }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 768px) {
+  .nav-search { display: none; }
+  .hero-stats { gap: 1.5rem 2.5rem; }
+  .filter-bar { flex-direction: column; align-items: stretch; }
+  .filter-divider { display: none; }
+  .filter-apply { text-align: center; justify-content: center; }
+  .resources-grid { grid-template-columns: 1fr; }
+  .modal-header, .modal-body { padding-left: 1.5rem; padding-right: 1.5rem; }
+  .fab { bottom: 1.25rem; right: 1.25rem; height: 52px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     NAVBAR
+     ============================================================ -->
+<nav class="navbar">
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-icon">🏛</div>
+    <span class="nav-logo-text">CUSB <span>Vault</span></span>
+  </a>
+
+  <div class="nav-search">
+    <svg class="nav-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+    </svg>
+    <input type="text" id="searchInput" placeholder="Search notes, textbooks, past papers…" />
+  </div>
+
+  <div class="nav-actions">
+    <button class="btn-ghost btn-ghost-login" onclick="openModal('authModal')">Log in</button>
+    <button class="btn-primary btn-primary-register" onclick="openModal('authModal'); setAuthTab('register')">Sign up</button>
+    <button class="avatar-btn" id="avatarBtn" title="Your account" onclick="handleLogout()">ME</button>
+  </div>
+</nav>
+
+<!-- ============================================================
+     HERO
+     ============================================================ -->
+<section class="hero">
+  <div class="hero-eyebrow">
+    <span class="hero-eyebrow-dot"></span>
+    Open Academic Library
+  </div>
+  <h1 class="hero-headline">
+    Every resource your<br>
+    campus <span class="accent-word">deserves.</span>
+  </h1>
+  <p class="hero-sub">
+    Notes, past papers, textbooks — all in one place. Shared by students, for students.
+  </p>
+  <div class="hero-cta-row">
+    <button class="btn-hero-primary" onclick="document.getElementById('resourcesSection').scrollIntoView({behavior:'smooth'})">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      Browse Resources
+    </button>
+    <button class="btn-hero-secondary" onclick="openModal('authModal')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 4v16m8-8H4"/></svg>
+      Share yours
+    </button>
+  </div>
+
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-num serif" id="statResources">0</div>
+      <div class="hero-stat-label">Resources Shared</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num serif">12+</div>
+      <div class="hero-stat-label">Departments</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num serif">8</div>
+      <div class="hero-stat-label">Semesters Covered</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num serif">100%</div>
+      <div class="hero-stat-label">Free, Always</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     FILTER BAR
+     ============================================================ -->
+<div class="filter-section" id="resourcesSection">
+  <div class="filter-bar">
+    <div class="filter-group">
+      <div class="filter-label">Department</div>
+      <select class="filter-select" id="filterDept">
+        <option value="">All Departments</option>
+        <option>Computer Science</option>
+        <option>Engineering</option>
+        <option>Business</option>
+        <option>Law</option>
+        <option>Medicine</option>
+        <option>Arts</option>
+        <option>Education</option>
+      </select>
+    </div>
+    <div class="filter-divider"></div>
+    <div class="filter-group">
+      <div class="filter-label">Semester</div>
+      <select class="filter-select" id="filterSem">
+        <option value="">Any Semester</option>
+        <option value="1">Semester 1</option>
+        <option value="2">Semester 2</option>
+        <option value="3">Semester 3</option>
+        <option value="4">Semester 4</option>
+        <option value="5">Semester 5</option>
+        <option value="6">Semester 6</option>
+        <option value="7">Semester 7</option>
+        <option value="8">Semester 8</option>
+      </select>
+    </div>
+    <div class="filter-divider"></div>
+    <div class="filter-group">
+      <div class="filter-label">Type</div>
+      <select class="filter-select" id="filterType">
+        <option value="">All Types</option>
+        <option value="notes">📝 Notes</option>
+        <option value="past_paper">📄 Past Papers</option>
+        <option value="textbook">📚 Textbooks</option>
+        <option value="other">📁 Other</option>
+      </select>
+    </div>
+    <button class="filter-apply" onclick="applyFilters()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+      Filter
+    </button>
+  </div>
+</div>
+
+<!-- Category Chips -->
+<div class="chips-row">
+  <button class="chip active" onclick="setChip(this, '')">✦ All</button>
+  <button class="chip" onclick="setChip(this, 'notes')">📝 Notes</button>
+  <button class="chip" onclick="setChip(this, 'past_paper')">📄 Past Papers</button>
+  <button class="chip" onclick="setChip(this, 'textbook')">📚 Textbooks</button>
+  <button class="chip" onclick="setChip(this, 'other')">📁 Other</button>
+</div>
+
+<!-- Section Header -->
+<div class="section-header">
+  <h2 class="section-title serif">Available resources <em>right now</em></h2>
+  <span class="section-count" id="resourceCount">Loading…</span>
+</div>
+
+<!-- ============================================================
+     RESOURCE GRID
+     ============================================================ -->
+<div class="resources-grid" id="resourcesGrid">
+  <!-- Skeleton placeholders while loading -->
+  <div class="skeleton card-skeleton"></div>
+  <div class="skeleton card-skeleton"></div>
+  <div class="skeleton card-skeleton"></div>
+  <div class="skeleton card-skeleton"></div>
+  <div class="skeleton card-skeleton"></div>
+  <div class="skeleton card-skeleton"></div>
+</div>
+
+<!-- ============================================================
+     FLOATING UPLOAD BUTTON (shown when logged in)
+     ============================================================ -->
+<button class="fab" onclick="openModal('uploadModal')">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 4v16m8-8H4"/></svg>
+  Upload Resource
+</button>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer class="footer">
+  <p class="footer-copy">© 2025 <strong>CUSB Vault</strong> — Built with ❤ by students</p>
+  <div class="footer-links">
+    <a href="#">About</a>
+    <a href="#">Guidelines</a>
+    <a href="#">Report Issue</a>
+  </div>
+</footer>
+
+<!-- ============================================================
+     AUTH MODAL (Login + Register)
+     ============================================================ -->
+<div class="modal-overlay" id="authModal" onclick="handleOverlayClick(event, 'authModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title serif">Welcome back</h2>
+        <p class="modal-sub" id="authModalSub">Sign in to your CUSB Vault account</p>
+      </div>
+      <button class="modal-close" onclick="closeModal('authModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" onclick="setAuthTab('login')">Log in</button>
+        <button class="auth-tab" id="tabRegister" onclick="setAuthTab('register')">Sign up</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Department</label>
+        <select class="form-select" id="authDept">
+          <option value="">Select your department</option>
+          <option>Computer Science</option>
+          <option>Engineering</option>
+          <option>Business</option>
+          <option>Law</option>
+          <option>Medicine</option>
+          <option>Arts</option>
+          <option>Education</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Student Code</label>
+        <input class="form-input" type="text" id="authCode" placeholder="e.g. CST/2021/001" autocomplete="username" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" id="authPass" placeholder="At least 6 characters" autocomplete="current-password" />
+      </div>
+
+      <button class="btn-form" id="authSubmitBtn" onclick="handleAuthSubmit()">
+        Log in
+      </button>
+
+      <div class="form-divider">or</div>
+      <p style="text-align:center;font-size:.85rem;color:var(--ink-muted)">
+        <span id="authSwitchText">Don't have an account?</span>
+        <button style="color:var(--accent);font-weight:600;margin-left:.25rem;background:none;border:none;cursor:pointer;font-family:inherit;font-size:inherit;" onclick="setAuthTab('register')" id="authSwitchBtn">Sign up</button>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     UPLOAD MODAL
+     ============================================================ -->
+<div class="modal-overlay" id="uploadModal" onclick="handleOverlayClick(event, 'uploadModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title serif">Share a resource</h2>
+        <p class="modal-sub">Help your fellow students — upload a PDF</p>
+      </div>
+      <button class="modal-close" onclick="closeModal('uploadModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Resource Title</label>
+        <input class="form-input" type="text" id="uploadTitle" placeholder="e.g. Data Structures Notes — Semester 3" />
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="form-group">
+          <label class="form-label">Department</label>
+          <select class="form-select" id="uploadDept">
+            <option value="">Select…</option>
+            <option>Computer Science</option>
+            <option>Engineering</option>
+            <option>Business</option>
+            <option>Law</option>
+            <option>Medicine</option>
+            <option>Arts</option>
+            <option>Education</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Semester</label>
+          <select class="form-select" id="uploadSem">
+            <option value="">Select…</option>
+            <option value="1">Semester 1</option>
+            <option value="2">Semester 2</option>
+            <option value="3">Semester 3</option>
+            <option value="4">Semester 4</option>
+            <option value="5">Semester 5</option>
+            <option value="6">Semester 6</option>
+            <option value="7">Semester 7</option>
+            <option value="8">Semester 8</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Resource Type</label>
+        <select class="form-select" id="uploadType">
+          <option value="">Select type…</option>
+          <option value="notes">📝 Notes</option>
+          <option value="past_paper">📄 Past Paper</option>
+          <option value="textbook">📚 Textbook</option>
+          <option value="other">📁 Other</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">PDF File</label>
+        <div class="file-drop" id="fileDrop">
+          <input type="file" id="fileInput" accept="application/pdf" onchange="handleFileSelect(this)" />
+          <div class="file-drop-icon">📎</div>
+          <p class="file-drop-text">
+            <strong>Click to upload</strong> or drag & drop<br>
+            PDF only, max 20 MB
+          </p>
+          <p class="file-name" id="fileName"></p>
+        </div>
+      </div>
+
+      <button class="btn-form" id="uploadSubmitBtn" onclick="handleUploadSubmit()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Upload Resource
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast"></div>
+
+<!-- ============================================================
+     JAVASCRIPT — ALL LOGIC
+     ============================================================ -->
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+// CONFIGURATION — Update these two URLs before deploying
+// ─────────────────────────────────────────────────────────────────────────────
+const API_BASE_URL = "https://your-backend.onrender.com";   // Your Node.js server
+const GAS_BRIDGE_URL = "https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec"; // GAS
+
+const TOKEN_KEY = "cv_token";
+const USER_KEY  = "cv_user";
+
+// ─────────────────────────────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────────────────────────────
+let allResources = [];  // Full fetched list
+let currentMode = "login"; // or "register"
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SESSION HELPERS
+// ─────────────────────────────────────────────────────────────────────────────
+const getToken = () => localStorage.getItem(TOKEN_KEY);
+const getUser  = () => { try { return JSON.parse(localStorage.getItem(USER_KEY)); } catch { return null; } };
+const isLoggedIn = () => !!getToken();
+const clearSession = () => { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY); };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// AUTH STATE UI
+// ─────────────────────────────────────────────────────────────────────────────
+function syncAuthState() {
+  const body = document.body;
+  const user = getUser();
+  if (isLoggedIn() && user) {
+    body.classList.add("logged-in");
+    const initial = (user.studentCode || "ME").substring(0, 2).toUpperCase();
+    document.getElementById("avatarBtn").textContent = initial;
+  } else {
+    body.classList.remove("logged-in");
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// MODAL HELPERS
+// ─────────────────────────────────────────────────────────────────────────────
+function openModal(id) {
+  document.getElementById(id).classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+  document.body.style.overflow = "";
+}
+function handleOverlayClick(e, id) {
+  if (e.target === e.currentTarget) closeModal(id);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// AUTH TABS
+// ─────────────────────────────────────────────────────────────────────────────
+function setAuthTab(mode) {
+  currentMode = mode;
+  const isLogin = mode === "login";
+  document.getElementById("tabLogin").classList.toggle("active", isLogin);
+  document.getElementById("tabRegister").classList.toggle("active", !isLogin);
+  document.getElementById("authSubmitBtn").textContent = isLogin ? "Log in" : "Create account";
+  document.getElementById("authModalSub").textContent = isLogin
+    ? "Sign in to your CUSB Vault account"
+    : "Join thousands of students sharing resources";
+  document.querySelector(".modal-title.serif").textContent = isLogin ? "Welcome back" : "Join CUSB Vault";
+  document.getElementById("authSwitchText").textContent = isLogin ? "Don't have an account?" : "Already have an account?";
+  document.getElementById("authSwitchBtn").textContent  = isLogin ? "Sign up" : "Log in";
+  document.getElementById("authSwitchBtn").onclick = () => setAuthTab(isLogin ? "register" : "login");
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TOAST NOTIFICATION
+// ─────────────────────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(message, type = "default") {
+  const el = document.getElementById("toast");
+  el.textContent = "";
+  el.className = `toast ${type}`;
+  const icons = { success: "✓", error: "✕", default: "ℹ" };
+  const icon = document.createElement("span");
+  icon.textContent = icons[type] || "ℹ";
+  el.appendChild(icon);
+  const text = document.createElement("span");
+  text.textContent = message;
+  el.appendChild(text);
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 3500);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SET BUTTON LOADING STATE
+// ─────────────────────────────────────────────────────────────────────────────
+function setBtnLoading(btnId, loading, label) {
+  const btn = document.getElementById(btnId);
+  btn.disabled = loading;
+  if (loading) {
+    btn.innerHTML = `<div class="spinner"></div> ${label || "Loading…"}`;
+  } else {
+    btn.textContent = label;
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// REGISTER
+// ─────────────────────────────────────────────────────────────────────────────
+async function handleRegister(department, code, password) {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ department, studentCode: code, password }),
+    });
+    const data = await res.json();
+    if (!res.ok) return { success: false, message: data.error || "Registration failed." };
+    localStorage.setItem(TOKEN_KEY, data.token);
+    localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+    return { success: true, message: data.message, user: data.user };
+  } catch {
+    return { success: false, message: "Network error. Check your connection." };
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// LOGIN
+// ─────────────────────────────────────────────────────────────────────────────
+async function handleLogin(department, code, password) {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ department, studentCode: code, password }),
+    });
+    const data = await res.json();
+    if (!res.ok) return { success: false, message: data.error || "Login failed." };
+    localStorage.setItem(TOKEN_KEY, data.token);
+    localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+    return { success: true, message: data.message, user: data.user };
+  } catch {
+    return { success: false, message: "Network error. Check your connection." };
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// AUTH SUBMIT (both login + register)
+// ─────────────────────────────────────────────────────────────────────────────
+async function handleAuthSubmit() {
+  const dept = document.getElementById("authDept").value.trim();
+  const code = document.getElementById("authCode").value.trim();
+  const pass = document.getElementById("authPass").value;
+
+  if (!dept || !code || !pass) {
+    showToast("Please fill in all fields.", "error"); return;
+  }
+
+  const isLogin = currentMode === "login";
+  setBtnLoading("authSubmitBtn", true, isLogin ? "Signing in…" : "Creating account…");
+
+  const result = isLogin
+    ? await handleLogin(dept, code, pass)
+    : await handleRegister(dept, code, pass);
+
+  setBtnLoading("authSubmitBtn", false, isLogin ? "Log in" : "Create account");
+
+  if (result.success) {
+    showToast(isLogin ? "Welcome back! 👋" : "Account created! 🎉", "success");
+    closeModal("authModal");
+    syncAuthState();
+    fetchResources(); // Refresh so delete buttons appear on own uploads
+  } else {
+    showToast(result.message, "error");
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// LOGOUT
+// ─────────────────────────────────────────────────────────────────────────────
+function handleLogout() {
+  if (!confirm("Sign out of CUSB Vault?")) return;
+  clearSession();
+  syncAuthState();
+  fetchResources();
+  showToast("Signed out successfully.");
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FETCH RESOURCES
+// ─────────────────────────────────────────────────────────────────────────────
+async function fetchResources(filters = {}) {
+  const grid = document.getElementById("resourcesGrid");
+  // Show skeletons while loading
+  grid.innerHTML = Array(6).fill('<div class="skeleton card-skeleton"></div>').join("");
+
+  try {
+    const params = new URLSearchParams();
+    if (filters.department) params.set("department", filters.department);
+    if (filters.semester)   params.set("semester",   filters.semester);
+    if (filters.type)       params.set("type",        filters.type);
+
+    const url = `${API_BASE_URL}/api/resources${params.toString() ? "?" + params : ""}`;
+    const res = await fetch(url);
+    const data = await res.json();
+
+    if (!res.ok) throw new Error(data.error || "Failed to load.");
+
+    allResources = data.resources || [];
+    renderResources(allResources);
+    animateStatNumber("statResources", allResources.length);
+  } catch (err) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">⚠️</div>
+        <h3 class="empty-title serif">Couldn't load resources</h3>
+        <p class="empty-sub">${err.message}</p>
+      </div>`;
+    document.getElementById("resourceCount").textContent = "Error";
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// RENDER RESOURCE CARDS
+// ─────────────────────────────────────────────────────────────────────────────
+function renderResources(resources) {
+  const grid = document.getElementById("resourcesGrid");
+  const count = document.getElementById("resourceCount");
+  const currentUser = getUser();
+
+  count.textContent = `${resources.length} resource${resources.length !== 1 ? "s" : ""}`;
+
+  if (!resources.length) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <h3 class="empty-title serif">Nothing here yet</h3>
+        <p class="empty-sub">Be the first to upload a resource for this category!</p>
+      </div>`;
+    return;
+  }
+
+  const typeEmoji = { notes: "📝", past_paper: "📄", textbook: "📚", other: "📁" };
+  const typeLabel = { notes: "Notes", past_paper: "Past Paper", textbook: "Textbook", other: "Other" };
+
+  const isOwner = (r) =>
+    currentUser && r.uploaderId &&
+    (r.uploaderId._id === currentUser.id || r.uploaderId === currentUser.id);
+
+  grid.innerHTML = resources.map((r, i) => {
+    const uploaderCode = r.uploaderId?.studentCode || "Anonymous";
+    const initials = uploaderCode.substring(0, 2).toUpperCase();
+    const type = r.type || "other";
+
+    return `
+      <article class="resource-card" style="animation-delay:${i * 0.05}s">
+        <div class="card-thumb" data-type="${type}">
+          <div class="card-thumb-icon">${typeEmoji[type] || "📁"}</div>
+          <span class="card-badge ${type}">${typeLabel[type] || "Other"}</span>
+          <button class="card-fav-btn" title="Favourite" onclick="event.stopPropagation();this.classList.toggle('active')">♥</button>
+        </div>
+        <div class="card-body">
+          <div class="card-dept-sem">
+            <span>${r.department || "—"}</span>
+            <span class="card-dept-sem-dot"></span>
+            <span>Sem ${r.semester || "—"}</span>
+          </div>
+          <h3 class="card-title">${r.title || "Untitled Resource"}</h3>
+        </div>
+        <div class="card-footer">
+          <div class="card-uploader">
+            <div class="card-avatar">${initials}</div>
+            <span class="card-uploader-name">${uploaderCode}</span>
+          </div>
+          <div class="card-actions">
+            <button class="card-action-btn card-action-open" onclick="window.open('${r.fileUrl}', '_blank')">Open ↗</button>
+            ${isOwner(r) ? `<button class="card-action-btn card-action-delete" onclick="deleteResource('${r._id}')">Delete</button>` : ""}
+          </div>
+        </div>
+      </article>`;
+  }).join("");
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DELETE RESOURCE
+// ─────────────────────────────────────────────────────────────────────────────
+async function deleteResource(id) {
+  if (!confirm("Delete this resource permanently?")) return;
+  const token = getToken();
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/resources/${id}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const data = await res.json();
+    if (res.status === 401) { clearSession(); syncAuthState(); showToast("Session expired, please log in.", "error"); return; }
+    if (!res.ok) { showToast(data.error || "Deletion failed.", "error"); return; }
+    showToast("Resource deleted.", "success");
+    fetchResources();
+  } catch {
+    showToast("Network error.", "error");
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// UPLOAD — two-step (GAS → Node backend)
+// ─────────────────────────────────────────────────────────────────────────────
+async function handleUpload(file, metadata) {
+  const token = getToken();
+  if (!token) return { success: false, message: "Please log in first." };
+  if (!file || file.type !== "application/pdf") return { success: false, message: "Only PDF files are supported." };
+  if (file.size > 20 * 1024 * 1024) return { success: false, message: "File exceeds the 20 MB limit." };
+
+  // Step 1 — GAS Bridge
+  let fileUrl;
+  try {
+    const base64Data = await new Promise((res, rej) => {
+      const reader = new FileReader();
+      reader.onload  = () => res(reader.result.split(",")[1]);
+      reader.onerror = () => rej(new Error("Failed to read file."));
+      reader.readAsDataURL(file);
+    });
+
+    const gasRes = await fetch(GAS_BRIDGE_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fileName: `${metadata.title.replace(/\s+/g, "_")}_${Date.now()}.pdf`,
+        mimeType: "application/pdf",
+        data: base64Data,
+      }),
+    });
+
+    if (!gasRes.ok) throw new Error(`Storage error (${gasRes.status})`);
+    const gasData = await gasRes.json();
+    fileUrl = gasData.fileUrl || gasData.url || gasData.driveUrl;
+    if (!fileUrl) throw new Error("No file URL returned from storage.");
+  } catch (err) {
+    return { success: false, message: `File storage failed: ${err.message}` };
+  }
+
+  // Step 2 — Node Backend
+  try {
+    const backendRes = await fetch(`${API_BASE_URL}/api/resources`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,   // ← THE key protected-route header
+      },
+      body: JSON.stringify({ ...metadata, fileUrl }),
+    });
+    const backendData = await backendRes.json();
+    if (backendRes.status === 401) { clearSession(); return { success: false, message: "Session expired." }; }
+    if (!backendRes.ok) return { success: false, message: backendData.error || "Save failed." };
+    return { success: true, message: backendData.message, resource: backendData.resource };
+  } catch {
+    return { success: false, message: "Network error saving resource." };
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// UPLOAD SUBMIT (from modal)
+// ─────────────────────────────────────────────────────────────────────────────
+async function handleUploadSubmit() {
+  const title = document.getElementById("uploadTitle").value.trim();
+  const dept  = document.getElementById("uploadDept").value;
+  const sem   = document.getElementById("uploadSem").value;
+  const type  = document.getElementById("uploadType").value;
+  const file  = document.getElementById("fileInput").files[0];
+
+  if (!title || !dept || !sem || !type || !file) {
+    showToast("Please fill in all fields and select a PDF.", "error"); return;
+  }
+
+  setBtnLoading("uploadSubmitBtn", true, "Uploading…");
+
+  const result = await handleUpload(file, { title, department: dept, semester: sem, type });
+
+  setBtnLoading("uploadSubmitBtn", false, "Upload Resource");
+
+  if (result.success) {
+    showToast("Resource uploaded! 🎉", "success");
+    closeModal("uploadModal");
+    // Reset form
+    ["uploadTitle","uploadDept","uploadSem","uploadType"].forEach(id => document.getElementById(id).value = "");
+    document.getElementById("fileInput").value = "";
+    document.getElementById("fileName").style.display = "none";
+    fetchResources();
+  } else {
+    showToast(result.message, "error");
+    if (result.message.includes("Session")) { syncAuthState(); closeModal("uploadModal"); openModal("authModal"); }
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FILE SELECT HANDLER
+// ─────────────────────────────────────────────────────────────────────────────
+function handleFileSelect(input) {
+  const file = input.files[0];
+  const nameEl = document.getElementById("fileName");
+  if (file) {
+    nameEl.textContent = `✓ ${file.name}`;
+    nameEl.style.display = "block";
+  }
+}
+
+// Drag and drop support
+const fileDrop = document.getElementById("fileDrop");
+["dragenter","dragover"].forEach(ev => {
+  fileDrop.addEventListener(ev, (e) => { e.preventDefault(); fileDrop.classList.add("dragover"); });
+});
+["dragleave","drop"].forEach(ev => {
+  fileDrop.addEventListener(ev, (e) => { e.preventDefault(); fileDrop.classList.remove("dragover"); });
+});
+fileDrop.addEventListener("drop", (e) => {
+  const files = e.dataTransfer?.files;
+  if (files?.length) {
+    document.getElementById("fileInput").files = files;
+    handleFileSelect(document.getElementById("fileInput"));
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FILTER & CHIP LOGIC
+// ─────────────────────────────────────────────────────────────────────────────
+function applyFilters() {
+  fetchResources({
+    department: document.getElementById("filterDept").value,
+    semester:   document.getElementById("filterSem").value,
+    type:       document.getElementById("filterType").value,
+  });
+}
+
+function setChip(el, type) {
+  document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+  el.classList.add("active");
+  document.getElementById("filterType").value = type;
+  applyFilters();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SEARCH (client-side filter over already-fetched data)
+// ─────────────────────────────────────────────────────────────────────────────
+document.getElementById("searchInput").addEventListener("input", function () {
+  const q = this.value.toLowerCase().trim();
+  if (!q) { renderResources(allResources); return; }
+  const filtered = allResources.filter(r =>
+    (r.title || "").toLowerCase().includes(q) ||
+    (r.department || "").toLowerCase().includes(q) ||
+    (r.uploaderId?.studentCode || "").toLowerCase().includes(q)
+  );
+  renderResources(filtered);
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ANIMATED COUNTER
+// ─────────────────────────────────────────────────────────────────────────────
+function animateStatNumber(id, target) {
+  const el = document.getElementById(id);
+  let current = 0;
+  const step = Math.max(1, Math.floor(target / 30));
+  const interval = setInterval(() => {
+    current = Math.min(current + step, target);
+    el.textContent = current;
+    if (current >= target) clearInterval(interval);
+  }, 30);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// KEYBOARD: Escape closes modals
+// ─────────────────────────────────────────────────────────────────────────────
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    closeModal("authModal");
+    closeModal("uploadModal");
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────────────────────────────────
+syncAuthState();
+fetchResources();
+</script>
+</body>
+</html>
